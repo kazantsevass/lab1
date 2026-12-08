@@ -1,384 +1,2000 @@
 {
   "info": {
-    "name": "Rails Recruitment API",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "name": "app1 — запросы к API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Лабораторная работа 1. REST API В защищённых запросах вручную вставляйте указанный в описании токен в Authorization → Bearer Token → Token."
   },
   "variable": [
     {
       "key": "base_url",
-      "value": "http://localhost:3000"
+      "value": "http://localhost:3000",
+      "type": "string"
     },
     {
-      "key": "admin_token",
-      "value": ""
+      "key": "company_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "job_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "geek_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "apply_id",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
     {
-      "name": "Register employer",
-      "request": {
-        "method": "POST",
-        "url": "{{base_url}}/v1/companies",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"name\":\"Postman QA\",\"location\":\"London\"}"
-        }
-      },
-      "event": [
+      "name": "Публикация вакансии и отклик",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(201);",
-              "  pm.response.to.be.json;",
-              "  pm.variables.set('employer', pm.response.headers.get('X-Access-Token'));",
-              "  pm.variables.set('company', pm.response.json().id);",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Filter companies",
-      "request": {
-        "method": "GET",
-        "url": "{{base_url}}/v1/companies?name=Postman%20QA&location=London",
-        "header": []
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.response.to.be.json;",
-              "  pm.expect(pm.response.json().companies).to.deep.include({name:'Postman QA',location:'London'});",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Reject invalid job",
-      "request": {
-        "method": "POST",
-        "url": "{{base_url}}/v1/jobs",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "01 · Зарегистрировать компанию",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/v1/companies",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "companies"
+              ]
+            },
+            "description": "`POST /v1/companies`\n\n```json\n{\n  \"name\": \"Demo {{$guid}}\",\n  \"location\": \"Moscow\"\n}\n```\n\n**Ответ 201** · Карточка компании с id и токен в X-Access-Token.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo {{$guid}}\",\n  \"location\": \"Moscow\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{employer}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"name\":\"Ruby\",\"company_id\":\"{{company}}\"}"
-        }
-      },
-      "event": [
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.headers.get(\"Location\").split(\"/\").pop();",
+                  "  pm.collectionVariables.set(\"company_id\", id);",
+                  "  const token = pm.response.headers.get(\"X-Access-Token\");",
+                  "  pm.test(\"Получен токен\", () => pm.expect(token).to.be.a(\"string\").and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(422);",
-              "  pm.response.to.be.json;",
-              "  pm.expect(pm.response.json().errors).to.have.property('place');",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Publish job",
-      "request": {
-        "method": "POST",
-        "url": "{{base_url}}/v1/jobs",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "02 · Создать вакансию Ruby Junior",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs"
+              ]
+            },
+            "description": "`POST /v1/jobs`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n```json\n{\n  \"name\": \"Ruby Junior\",\n  \"place\": \"Remote\",\n  \"company_id\": \"{{company_id}}\"\n}\n```\n\n**Ответ 201** · Название, место работы и company_id. Адрес новой вакансии в Location.\n\nДля существующей компании укажите её ID и токен. ID можно задать прямо в Body.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ruby Junior\",\n  \"place\": \"Remote\",\n  \"company_id\": \"{{company_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{employer}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"name\":\"Ruby\",\"place\":\"Remote\",\"company_id\":\"{{company}}\"}"
-        }
-      },
-      "event": [
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.headers.get(\"Location\").split(\"/\").pop();",
+                  "  pm.collectionVariables.set(\"job_id\", id);",
+                  "}",
+                  "pm.test(\"Компания вакансии совпадает с запросом\", () => { const body = JSON.parse(pm.variables.replaceIn(pm.request.body.raw)); pm.expect(pm.response.json().company_id).to.equal(Number(body.company_id)); });"
+                ]
+              }
+            }
+          ]
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(201);",
-              "  pm.response.to.be.json;",
-              "  pm.variables.set('job', pm.response.headers.get('Location').split('/').pop());",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Nested jobs",
-      "request": {
-        "method": "GET",
-        "url": "{{base_url}}/v1/companies/{{company}}/jobs?place=Remote",
-        "header": []
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.response.to.be.json;",
-              "  pm.expect(pm.response.json().jobs[0].name).to.equal('Ruby');",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Update job",
-      "request": {
-        "method": "PATCH",
-        "url": "{{base_url}}/v1/jobs/{{job}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "03 · Найти созданную вакансию у компании",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/companies/{{company_id}}/jobs?name=Ruby Junior&place=Remote",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "companies",
+                "{{company_id}}",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Ruby Junior"
+                },
+                {
+                  "key": "place",
+                  "value": "Remote"
+                }
+              ]
+            },
+            "description": "`GET /v1/companies/{{company_id}}/jobs?name=Ruby Junior&place=Remote`\n\n**Ответ 200** · Массив jobs с вакансиями компании по указанным фильтрам.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{employer}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"name\":\"Rails\"}"
-        }
-      },
-      "event": [
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Проверка содержимого\", () => { pm.expect(pm.response.json().jobs.some(j => j.name === \"Ruby Junior\" && j.place === \"Remote\")).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.response.to.be.json;",
-              "  pm.expect(pm.response.json().name).to.equal('Rails');",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Register applicant",
-      "request": {
-        "method": "POST",
-        "url": "{{base_url}}/v1/geeks",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"name\":\"Postman QA\",\"stack\":\"Ruby\"}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(201);",
-              "  pm.response.to.be.json;",
-              "  pm.variables.set('applicant',pm.response.headers.get('X-Access-Token'));",
-              "  pm.variables.set('geek',pm.response.json().id);",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Submit application",
-      "request": {
-        "method": "POST",
-        "url": "{{base_url}}/v1/applies",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "04 · Зарегистрировать соискателя",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/v1/geeks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "geeks"
+              ]
+            },
+            "description": "`POST /v1/geeks`\n\n```json\n{\n  \"name\": \"Demo Applicant\",\n  \"stack\": \"Ruby\",\n  \"resume\": \"Rails API\"\n}\n```\n\n**Ответ 201** · Карточка соискателя с id и токен в X-Access-Token.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Applicant\",\n  \"stack\": \"Ruby\",\n  \"resume\": \"Rails API\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{applicant}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"geek_id\":\"{{geek}}\",\"job_id\":\"{{job}}\"}"
-        }
-      },
-      "event": [
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.headers.get(\"Location\").split(\"/\").pop();",
+                  "  pm.collectionVariables.set(\"geek_id\", id);",
+                  "  const token = pm.response.headers.get(\"X-Access-Token\");",
+                  "  pm.test(\"Получен токен\", () => pm.expect(token).to.be.a(\"string\").and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(201);",
-              "  pm.response.to.be.json;",
-              "  pm.variables.set('application',pm.response.json().id);",
-              "});"
-            ]
-          }
+          "name": "05 · Откликнуться на созданную вакансию",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/v1/applies",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "applies"
+              ]
+            },
+            "description": "`POST /v1/applies`\n\nAuthorization → Bearer Token → Token: вставьте токен соискателя из ответа 04 (Headers → X-Access-Token).\n\n```json\n{\n  \"job_id\": \"{{job_id}}\",\n  \"geek_id\": \"{{geek_id}}\"\n}\n```\n\n**Ответ 201** · Отклик с id, job_id, geek_id, read и invited.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"job_id\": \"{{job_id}}\",\n  \"geek_id\": \"{{geek_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.headers.get(\"Location\").split(\"/\").pop();",
+                  "  pm.collectionVariables.set(\"apply_id\", id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 · Показать соискателей вакансии",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs/{{job_id}}/geeks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs",
+                "{{job_id}}",
+                "geeks"
+              ]
+            },
+            "description": "`GET /v1/jobs/{{job_id}}/geeks`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n**Ответ 200** · Массив geeks с соискателями вакансии.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Проверка содержимого\", () => { pm.expect(pm.response.json().geeks.map(g => g.name)).to.include(\"Demo Applicant\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 · Отметить отклик прочитанным",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/v1/applies/{{apply_id}}/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "applies",
+                "{{apply_id}}",
+                "read"
+              ]
+            },
+            "description": "`PUT /v1/applies/{{apply_id}}/read`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n**Ответ 200** · Карточка отклика с read = true.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Проверка содержимого\", () => { pm.expect(pm.response.json().read).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 · Пригласить соискателя",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/v1/applies/{{apply_id}}/invite",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "applies",
+                "{{apply_id}}",
+                "invite"
+              ]
+            },
+            "description": "`PUT /v1/applies/{{apply_id}}/invite`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n**Ответ 200** · Карточка отклика с invited = true.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Проверка содержимого\", () => { pm.expect(pm.response.json().invited).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 · Получить прочитанные отклики с приглашением",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/companies/{{company_id}}/jobs/{{job_id}}/applies?read=true&invited=true&limit=5&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "companies",
+                "{{company_id}}",
+                "jobs",
+                "{{job_id}}",
+                "applies"
+              ],
+              "query": [
+                {
+                  "key": "read",
+                  "value": "true"
+                },
+                {
+                  "key": "invited",
+                  "value": "true"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "`GET /v1/companies/{{company_id}}/jobs/{{job_id}}/applies?read=true&invited=true&limit=5&offset=0`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n**Ответ 200** · До пяти откликов этой вакансии с read = true и invited = true.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Проверка содержимого\", () => { pm.expect(pm.response.json().applies.every(a => a.read && a.invited)).to.be.true; });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Mark read",
-      "request": {
-        "method": "PUT",
-        "url": "{{base_url}}/v1/applies/{{application}}/read",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{employer}}"
-          }
-        ]
-      },
-      "event": [
+      "name": "Списки, карточки и связи",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.response.to.be.json;",
-              "  pm.expect(pm.response.json().read).to.equal(true);",
-              "});"
-            ]
-          }
+          "name": "Все компании",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/companies",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "companies"
+              ]
+            },
+            "description": "`GET /v1/companies`\n\n**Ответ 200** · Массив companies.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Компании в Москве",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/companies?location=Moscow&limit=3&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "companies"
+              ],
+              "query": [
+                {
+                  "key": "location",
+                  "value": "Moscow"
+                },
+                {
+                  "key": "limit",
+                  "value": "3"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "`GET /v1/companies?location=Moscow&limit=3&offset=0`\n\n**Ответ 200** · До трёх компаний с location = Moscow.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Карточка компании",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/companies/{{company_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "companies",
+                "{{company_id}}"
+              ]
+            },
+            "description": "`GET /v1/companies/{{company_id}}`\n\n**Ответ 200** · Карточка компании с id, названием, городом и датами.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Все вакансии",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs"
+              ]
+            },
+            "description": "`GET /v1/jobs`\n\n**Ответ 200** · Массив jobs.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вакансии по двум фильтрам",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs?name=Ruby Junior&place=Remote",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Ruby Junior"
+                },
+                {
+                  "key": "place",
+                  "value": "Remote"
+                }
+              ]
+            },
+            "description": "`GET /v1/jobs?name=Ruby Junior&place=Remote`\n\n**Ответ 200** · Вакансии с точным совпадением названия и места работы.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Следующая страница вакансий",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs?limit=2&offset=2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "2"
+                },
+                {
+                  "key": "offset",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "`GET /v1/jobs?limit=2&offset=2`\n\n**Ответ 200** · До двух вакансий после первых двух в порядке ID.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Карточка вакансии",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs/{{job_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs",
+                "{{job_id}}"
+              ]
+            },
+            "description": "`GET /v1/jobs/{{job_id}}`\n\n**Ответ 200** · Название, место работы и ID компании.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вакансия внутри компании",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/companies/{{company_id}}/jobs/{{job_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "companies",
+                "{{company_id}}",
+                "jobs",
+                "{{job_id}}"
+              ]
+            },
+            "description": "`GET /v1/companies/{{company_id}}/jobs/{{job_id}}`\n\n**Ответ 200** · Карточка вакансии указанной компании.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Все соискатели",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/geeks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "geeks"
+              ]
+            },
+            "description": "`GET /v1/geeks`\n\n**Ответ 200** · Массив geeks.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Соискатели со стеком Ruby",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/geeks?stack=Ruby",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "geeks"
+              ],
+              "query": [
+                {
+                  "key": "stack",
+                  "value": "Ruby"
+                }
+              ]
+            },
+            "description": "`GET /v1/geeks?stack=Ruby`\n\n**Ответ 200** · Соискатели со стеком Ruby.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Карточка соискателя",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/geeks/{{geek_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "geeks",
+                "{{geek_id}}"
+              ]
+            },
+            "description": "`GET /v1/geeks/{{geek_id}}`\n\n**Ответ 200** · ID, имя, стек и резюме.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Соискатели компании",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/companies/{{company_id}}/geeks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "companies",
+                "{{company_id}}",
+                "geeks"
+              ]
+            },
+            "description": "`GET /v1/companies/{{company_id}}/geeks`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n**Ответ 200** · Уникальные соискатели, откликнувшиеся на вакансии компании.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Доступные работодателю отклики",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/applies",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "applies"
+              ]
+            },
+            "description": "`GET /v1/applies`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n**Ответ 200** · Отклики на вакансии работодателя.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отклики соискателя",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/geeks/{{geek_id}}/applies",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "geeks",
+                "{{geek_id}}",
+                "applies"
+              ]
+            },
+            "description": "`GET /v1/geeks/{{geek_id}}/applies`\n\nAuthorization → Bearer Token → Token: вставьте токен соискателя из ответа 04 (Headers → X-Access-Token).\n\n**Ответ 200** · Отклики указанного соискателя.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Карточка отклика",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/applies/{{apply_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "applies",
+                "{{apply_id}}"
+              ]
+            },
+            "description": "`GET /v1/applies/{{apply_id}}`\n\nAuthorization → Bearer Token → Token: вставьте токен соискателя из ответа 04 (Headers → X-Access-Token).\n\n**Ответ 200** · ID отклика, вакансии и соискателя, признаки прочтения и приглашения.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Filtered applications",
-      "request": {
-        "method": "GET",
-        "url": "{{base_url}}/v1/geeks/{{geek}}/applies?read=true&invited=false",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{applicant}}"
-          }
-        ]
-      },
-      "event": [
+      "name": "Обновление данных",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.response.to.be.json;",
-              "  pm.expect(pm.response.json().applies).to.have.length(1);",
-              "});"
-            ]
-          }
+          "name": "Поменять город компании",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{base_url}}/v1/companies/{{company_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "companies",
+                "{{company_id}}"
+              ]
+            },
+            "description": "`PATCH /v1/companies/{{company_id}}`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n```json\n{\n  \"location\": \"Kazan\"\n}\n```\n\n**Ответ 200** · Компания с location = Kazan.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Kazan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Обновить место работы",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs/{{job_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs",
+                "{{job_id}}"
+              ]
+            },
+            "description": "`PATCH /v1/jobs/{{job_id}}`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n```json\n{\n  \"place\": \"Hybrid\"\n}\n```\n\n**Ответ 200** · Вакансия с place = Hybrid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"place\": \"Hybrid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Изменить стек соискателя",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{base_url}}/v1/geeks/{{geek_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "geeks",
+                "{{geek_id}}"
+              ]
+            },
+            "description": "`PATCH /v1/geeks/{{geek_id}}`\n\nAuthorization → Bearer Token → Token: вставьте токен соискателя из ответа 04 (Headers → X-Access-Token).\n\n```json\n{\n  \"stack\": \"Ruby, SQL\"\n}\n```\n\n**Ответ 200** · Карточка с обновлённым стеком.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stack\": \"Ruby, SQL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Обновить резюме",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/v1/geeks/{{geek_id}}/resume",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "geeks",
+                "{{geek_id}}",
+                "resume"
+              ]
+            },
+            "description": "`PUT /v1/geeks/{{geek_id}}/resume`\n\nAuthorization → Bearer Token → Token: вставьте токен соискателя из ответа 04 (Headers → X-Access-Token).\n\n```json\n{\n  \"resume\": \"Ruby, Rails, PostgreSQL\"\n}\n```\n\n**Ответ 200** · Карточка с обновлённым резюме.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resume\": \"Ruby, Rails, PostgreSQL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Снять приглашение",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{base_url}}/v1/applies/{{apply_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "applies",
+                "{{apply_id}}"
+              ]
+            },
+            "description": "`PATCH /v1/applies/{{apply_id}}`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n```json\n{\n  \"invited\": false\n}\n```\n\n**Ответ 200** · Отклик с invited = false.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invited\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Delete company",
-      "request": {
-        "method": "PUT",
-        "url": "{{base_url}}/v1/companies/{{company}}/mark_deleted",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{admin_token}}"
-          }
-        ]
-      },
-      "event": [
+      "name": "Обработка ошибок",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.response.to.be.json;",
-              "  pm.expect(pm.response.json().status).to.equal('success');",
-              "});"
-            ]
-          }
+          "name": "403 · Создание вакансии без токена",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs"
+              ]
+            },
+            "description": "`POST /v1/jobs`\n\n```json\n{\n  \"name\": \"Ruby Junior\",\n  \"place\": \"Remote\",\n  \"company_id\": \"{{company_id}}\"\n}\n```\n\n**Ответ 403** · status = forbidden.\n\nAuthorization → No Auth. Ожидается отказ в доступе.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ruby Junior\",\n  \"place\": \"Remote\",\n  \"company_id\": \"{{company_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 · Попытка создать вакансию с токеном соискателя",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs"
+              ]
+            },
+            "description": "`POST /v1/jobs`\n\nAuthorization → Bearer Token → Token: вставьте токен соискателя из ответа 04 (Headers → X-Access-Token).\n\n```json\n{\n  \"name\": \"Ruby Junior\",\n  \"place\": \"Remote\",\n  \"company_id\": \"{{company_id}}\"\n}\n```\n\n**Ответ 403** · status = forbidden.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ruby Junior\",\n  \"place\": \"Remote\",\n  \"company_id\": \"{{company_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 · У вакансии отсутствует место работы",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs"
+              ]
+            },
+            "description": "`POST /v1/jobs`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n```json\n{\n  \"name\": \"Ruby Junior\",\n  \"company_id\": \"{{company_id}}\"\n}\n```\n\n**Ответ 422** · Ошибки валидации в errors.place.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ruby Junior\",\n  \"company_id\": \"{{company_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 · Некорректная пагинация",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs?limit=-1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "-1"
+                }
+              ]
+            },
+            "description": "`GET /v1/jobs?limit=-1`\n\n**Ответ 400** · status = bad_request.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 · Некорректный логический фильтр",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/applies?read=maybe",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "applies"
+              ],
+              "query": [
+                {
+                  "key": "read",
+                  "value": "maybe"
+                }
+              ]
+            },
+            "description": "`GET /v1/applies?read=maybe`\n\nAuthorization → Bearer Token → Token: вставьте токен компании из ответа 01 (Headers → X-Access-Token).\n\n**Ответ 400** · status = bad_request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 · Запись отсутствует",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs/0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs",
+                "0"
+              ]
+            },
+            "description": "`GET /v1/jobs/0`\n\n**Ответ 404** · status = not_found.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 · Маршрут отсутствует",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/unknown",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "unknown"
+              ]
+            },
+            "description": "`GET /v1/unknown`\n\n**Ответ 404** · status = no_route.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "200 · Исходный код ошибки внутри JSON",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs/0?suppress_response_code=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs",
+                "0"
+              ],
+              "query": [
+                {
+                  "key": "suppress_response_code",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "`GET /v1/jobs/0?suppress_response_code=true`\n\n**Ответ 200** · status = not_found и code = 404 в JSON.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Проверка содержимого\", () => { pm.expect(pm.response.json().code).to.equal(404); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Repeat delete",
-      "request": {
-        "method": "DELETE",
-        "url": "{{base_url}}/v1/companies/{{company}}",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{admin_token}}"
-          }
-        ]
-      },
-      "event": [
+      "name": "Удаление записей",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP and JSON contract', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.response.to.be.json;",
-              "  pm.expect(pm.response.json().deleted_already).to.equal('not_modified');",
-              "});"
-            ]
-          }
+          "name": "409 · Соискатель с откликом",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/v1/geeks/{{geek_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "geeks",
+                "{{geek_id}}"
+              ]
+            },
+            "description": "`DELETE /v1/geeks/{{geek_id}}`\n\nAuthorization → Bearer Token → Token: вставьте токен администратора из файла config/admin.key.\n\n**Ответ 409** · status = conflict.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удалить отклик",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/v1/applies/{{apply_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "applies",
+                "{{apply_id}}"
+              ]
+            },
+            "description": "`DELETE /v1/applies/{{apply_id}}`\n\nAuthorization → Bearer Token → Token: вставьте токен администратора из файла config/admin.key.\n\n**Ответ 200** · ID удалённого отклика и status = success.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удалить соискателя",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/v1/geeks/{{geek_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "geeks",
+                "{{geek_id}}"
+              ]
+            },
+            "description": "`DELETE /v1/geeks/{{geek_id}}`\n\nAuthorization → Bearer Token → Token: вставьте токен администратора из файла config/admin.key.\n\n**Ответ 200** · ID удалённого соискателя и status = success.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Мягко удалить вакансию",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs/{{job_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs",
+                "{{job_id}}"
+              ]
+            },
+            "description": "`DELETE /v1/jobs/{{job_id}}`\n\nAuthorization → Bearer Token → Token: вставьте токен администратора из файла config/admin.key.\n\n**Ответ 200** · deleted_job с ID вакансии.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 · Проверить скрытие вакансии",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/jobs/{{job_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "jobs",
+                "{{job_id}}"
+              ]
+            },
+            "description": "`GET /v1/jobs/{{job_id}}`\n\n**Ответ 404** · status = not_found.\n\nAuthorization → No Auth.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Мягко удалить компанию",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/v1/companies/{{company_id}}/mark_deleted",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "companies",
+                "{{company_id}}",
+                "mark_deleted"
+              ]
+            },
+            "description": "`PUT /v1/companies/{{company_id}}/mark_deleted`\n\nAuthorization → Bearer Token → Token: вставьте токен администратора из файла config/admin.key.\n\n**Ответ 200** · deleted_company с ID компании.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторно удалить компанию",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/v1/companies/{{company_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "companies",
+                "{{company_id}}"
+              ]
+            },
+            "description": "`DELETE /v1/companies/{{company_id}}`\n\nAuthorization → Bearer Token → Token: вставьте токен администратора из файла config/admin.key.\n\n**Ответ 200** · deleted_already = not_modified.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ в JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Проверка содержимого\", () => { pm.expect(pm.response.json().deleted_already).to.equal(\"not_modified\"); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
